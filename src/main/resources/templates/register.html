@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Bookstore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-4">
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> There was a problem processing your registration. Please try again.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="text-center">Register</h3>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/register}" th:object="${user}" method="post" id="registerForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" 
+                                       th:field="*{username}" name="username" required minlength="3" maxlength="50">
+                                <div th:if="${#fields.hasErrors('username')}" 
+                                     th:errors="*{username}" class="text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" 
+                                       th:field="*{email}" name="email" required>
+                                <div th:if="${#fields.hasErrors('email')}" 
+                                     th:errors="*{email}" class="text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" 
+                                       th:field="*{password}" name="password" required minlength="6">
+                                <div th:if="${#fields.hasErrors('password')}" 
+                                     th:errors="*{password}" class="text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" 
+                                       th:field="*{fullName}" name="fullName" required>
+                                <div th:if="${#fields.hasErrors('fullName')}" 
+                                     th:errors="*{fullName}" class="text-danger"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" 
+                                          th:field="*{address}" name="address" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" 
+                                       th:field="*{phone}" name="phone">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="registerBtn">Register</button>
+                        </form>
+                        <div class="text-center mt-3">
+                            <p>Already have an account? <a th:href="@{/login}" class="text-primary fw-bold" style="text-decoration: underline; cursor: pointer;">Login here</a></p>
+                            <hr>
+                            <p class="mb-0">
+                                <a th:href="@{/books}" class="text-muted">Browse books without account</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-light text-center py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 Online Bookstore Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Wait for page to load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Register page loaded');
+            
+            // Check if form exists
+            const form = document.getElementById('registerForm');
+            if (!form) {
+                console.error('Register form not found!');
+                return;
+            }
+            
+            // Check if button exists
+            const button = document.getElementById('registerBtn');
+            if (!button) {
+                console.error('Register button not found!');
+                return;
+            }
+            
+            // Debug: Check if form is being submitted
+            form.addEventListener('submit', function(e) {
+                console.log('Form is being submitted');
+                console.log('Form action:', form.action);
+                console.log('Form method:', form.method);
+                
+                // Validate form before submission
+                if (!form.checkValidity()) {
+                    console.log('Form validation failed');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    form.classList.add('was-validated');
+                    return false;
+                }
+                
+                // Show loading state
+                button.disabled = true;
+                button.textContent = 'Registering...';
+                
+                // Don't prevent default - let it submit normally
+                return true;
+            });
+            
+            // Debug: Check if button click works
+            button.addEventListener('click', function(e) {
+                console.log('Register button clicked');
+            });
+            
+            // Add validation feedback
+            const inputs = form.querySelectorAll('input[required], textarea[required]');
+            inputs.forEach(function(input) {
+                input.addEventListener('invalid', function(e) {
+                    e.preventDefault();
+                    input.classList.add('is-invalid');
+                });
+                
+                input.addEventListener('input', function(e) {
+                    if (input.validity.valid) {
+                        input.classList.remove('is-invalid');
+                        input.classList.add('is-valid');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
